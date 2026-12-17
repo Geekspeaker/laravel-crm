@@ -31,6 +31,20 @@ function chatgptSmbImport(array $links): void
         ->assertOk();
 }
 
+/**
+ * Krayin's installer runs the migrations, then seeds its own pipelines, sources and
+ * attributes over what the migrations seeded. Production never re-seeds; the test
+ * database does. So put the section back the way its migration does: it is idempotent.
+ */
+function chatgptSmbSeedSection(): void
+{
+    static $migration = null;
+
+    $migration ??= require base_path('database/migrations/2026_12_17_120000_add_chatgpt_smb_section.php');
+
+    $migration->up();
+}
+
 function chatgptSmbLead(): int
 {
     return test()->withHeaders(chatgptSmbHeaders())
@@ -45,6 +59,8 @@ function chatgptSmbLead(): int
 }
 
 beforeEach(function () {
+    chatgptSmbSeedSection();
+
     putenv('CRM_API_TOKEN=test-crm-api-token');
     $_ENV['CRM_API_TOKEN'] = 'test-crm-api-token';
     $_SERVER['CRM_API_TOKEN'] = 'test-crm-api-token';

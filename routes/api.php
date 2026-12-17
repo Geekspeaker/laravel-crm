@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatgptLinksApiController;
 use App\Http\Controllers\OutreachApiController;
 use App\Http\Middleware\VerifyCrmApiToken;
 use Illuminate\Http\Request;
@@ -30,4 +31,8 @@ Route::prefix('outreach')
     ->group(function () {
         Route::post('leads/upsert', [OutreachApiController::class, 'upsertLead']);
         Route::post('touches', [OutreachApiController::class, 'logTouch']);
+
+        // ChatGPT-Enterprise-SMB signup links: App\Http\Controllers\ChatgptLinksApiController.
+        Route::post('chatgpt-links/import', [ChatgptLinksApiController::class, 'import']);
+        Route::get('chatgpt-links/summary', [ChatgptLinksApiController::class, 'summary']);
     });

@@ -93,6 +93,9 @@
 
             <!-- Contact Person -->
             @include ('admin::leads.view.person')
+
+            <!-- Signup link, on ChatGPT-Enterprise-SMB leads only (Geekspeaker fork) -->
+            @include ('admin::leads.view.chatgpt-link')
         </div>
 
         {!! view_render_event('admin.leads.view.left.after', ['lead' => $lead]) !!}

@@ -54,3 +54,8 @@ require 'help-routes.php';
  * Rest routes.
  */
 require 'rest-routes.php';
+
+/**
+ * ChatGPT-Enterprise-SMB section routes (Geekspeaker fork).
+ */
+require 'chatgpt-smb-routes.php';

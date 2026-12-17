@@ -24,6 +24,30 @@ return [
     ],
 
     /**
+     * ChatGPT-Enterprise-SMB (Geekspeaker fork): the section's lead board and its signup
+     * links. Same sort as Leads, listed after it, so it sits right below Leads.
+     */
+    [
+        'key' => 'chatgpt_smb',
+        'name' => 'ChatGPT-Enterprise-SMB',
+        'route' => 'admin.chatgpt_smb.leads',
+        'sort' => 2,
+        'icon-class' => 'icon-organization',
+    ], [
+        'key' => 'chatgpt_smb.leads',
+        'name' => 'Leads',
+        'route' => 'admin.chatgpt_smb.leads',
+        'sort' => 1,
+        'icon-class' => '',
+    ], [
+        'key' => 'chatgpt_smb.links',
+        'name' => 'Signup links',
+        'route' => 'admin.chatgpt_smb.links.index',
+        'sort' => 2,
+        'icon-class' => '',
+    ],
+
+    /**
      * Quotes.
      */
     [

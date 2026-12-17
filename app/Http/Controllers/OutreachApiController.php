@@ -37,6 +37,7 @@ class OutreachApiController extends Controller
         'warm_intro_path', 'seats_or_students', 'edu_semester', 'ferpa_flag',
         'domain', 'feed_type', 'monthly_traffic', 'outbound_clicks_sent',
         'audience_fit', 'compliance_flag',
+        'expected_seats', 'seats_bought', 'outreach_date',
     ];
 
     /** Custom attribute codes that live on the Person. */
@@ -198,8 +199,11 @@ class OutreachApiController extends Controller
                 }
             }
 
+            // Always name the attributes to save. With none named, LeadRepository::update()
+            // saves every attribute (turning yes/no fields off) and deletes the lead's
+            // Collateral. The lead board names the stage the same way.
             if ($codes || isset($update['lead_pipeline_stage_id'])) {
-                $leadRepository->update($update, $lead->id, $codes);
+                $leadRepository->update($update, $lead->id, $codes ?: ['lead_pipeline_stage_id']);
             }
         }
 
@@ -271,7 +275,9 @@ class OutreachApiController extends Controller
         if (! empty($data['set_stage'])) {
             $stageId = PipelineResolver::stageId((int) $lead->lead_pipeline_id, $data['set_stage']);
             if ($stageId) {
-                $leadRepository->update(['entity_type' => 'leads', 'lead_pipeline_stage_id' => $stageId], $lead->id);
+                // Name the stage as the only attribute to save, as the lead board does;
+                // otherwise update() resets yes/no fields and deletes the lead's Collateral.
+                $leadRepository->update(['entity_type' => 'leads', 'lead_pipeline_stage_id' => $stageId], $lead->id, ['lead_pipeline_stage_id']);
                 $newStage = $data['set_stage'];
             }
         }

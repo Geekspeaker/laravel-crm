@@ -37,6 +37,28 @@ return [
         'route' => ['admin.leads.delete', 'admin.leads.mass_delete'],
         'sort' => 4,
     ], [
+        // ChatGPT-Enterprise-SMB section (Geekspeaker fork).
+        'key' => 'chatgpt_smb',
+        'name' => 'ChatGPT-Enterprise-SMB',
+        'route' => 'admin.chatgpt_smb.leads',
+        'sort' => 2,
+    ], [
+        'key' => 'chatgpt_smb.leads',
+        'name' => 'Leads',
+        'route' => 'admin.chatgpt_smb.leads',
+        'sort' => 1,
+    ], [
+        'key' => 'chatgpt_smb.links',
+        'name' => 'Signup links',
+        'route' => [
+            'admin.chatgpt_smb.links.index',
+            'admin.chatgpt_smb.links.export',
+            'admin.chatgpt_smb.links.give',
+            'admin.chatgpt_smb.links.redeem',
+            'admin.chatgpt_smb.links.release',
+        ],
+        'sort' => 2,
+    ], [
         'key' => 'quotes',
         'name' => 'admin::app.acl.quotes',
         'route' => 'admin.quotes.index',

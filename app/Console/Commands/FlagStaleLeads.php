@@ -37,14 +37,15 @@ class FlagStaleLeads extends Command
             return self::FAILURE;
         }
 
-        // Open leads (not won/lost) with their newest activity date.
+        // Open leads (not won/lost, and not subscribed: ChatGPT-Enterprise-SMB's win) with
+        // their newest activity date.
         $leads = DB::table('leads')
             ->leftJoin('lead_pipeline_stages', 'leads.lead_pipeline_stage_id', '=', 'lead_pipeline_stages.id')
             ->leftJoin('lead_activities', 'leads.id', '=', 'lead_activities.lead_id')
             ->leftJoin('activities', 'lead_activities.activity_id', '=', 'activities.id')
             ->where(function ($q) {
                 $q->whereNull('lead_pipeline_stages.code')
-                    ->orWhereNotIn('lead_pipeline_stages.code', ['won', 'lost']);
+                    ->orWhereNotIn('lead_pipeline_stages.code', ['won', 'lost', 'subscribed']);
             })
             ->groupBy('leads.id', 'leads.created_at')
             ->select('leads.id', 'leads.created_at as lead_created', DB::raw('MAX(activities.created_at) as last_activity'))

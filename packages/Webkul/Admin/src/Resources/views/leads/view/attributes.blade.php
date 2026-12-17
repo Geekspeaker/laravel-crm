@@ -38,33 +38,10 @@
                 // NOTE: thesis_fit is intentionally NOT segment-scoped — the Copilot
                 // generates it for every segment, so it stays visible for all leads
                 // (only its label changes for non-VCs, below).
-                $segmentCodes = [
-                    'vc'        => ['fund_stage', 'check_size', 'warm_intro_path'],
-                    'partner'   => ['affiliate_network', 'category', 'payout_model', 'audience_fit', 'compliance_flag'],
-                    'hr'        => ['company_size', 'industry', 'region', 'seats_or_students', 'edu_semester', 'ferpa_flag'],
-                    'publisher' => ['domain', 'feed_type', 'monthly_traffic', 'outbound_clicks_sent'],
-                ];
-
-                $sourceName = strtolower(optional($lead->source)->name ?? '');
-
-                if (str_contains($sourceName, 'vc') || str_contains($sourceName, 'invest')) {
-                    $activeSegment = 'vc';
-                } elseif (str_contains($sourceName, 'partner') || str_contains($sourceName, 'reward') || str_contains($sourceName, 'affiliate')) {
-                    $activeSegment = 'partner';
-                } elseif (str_contains($sourceName, 'hr') || str_contains($sourceName, 'work') || str_contains($sourceName, 'edu') || str_contains($sourceName, 'people')) {
-                    $activeSegment = 'hr';
-                } elseif (str_contains($sourceName, 'publish')) {
-                    $activeSegment = 'publisher';
-                } else {
-                    $activeSegment = null;
-                }
-
-                $hiddenSegmentCodes = [];
-                foreach ($segmentCodes as $seg => $codes) {
-                    if ($seg !== $activeSegment) {
-                        $hiddenSegmentCodes = array_merge($hiddenSegmentCodes, $codes);
-                    }
-                }
+                // The sections and their fields live in App\Support\LeadSegment, shared
+                // with the edit form. A field two sections use stays visible to both.
+                $activeSegment = \App\Support\LeadSegment::forSource(optional($lead->source)->name);
+                $hiddenSegmentCodes = \App\Support\LeadSegment::hiddenCodes(optional($lead->source)->name);
 
                 $leadViewExcludeCodes = array_merge(
                     ['title', 'description', 'lead_pipeline_id', 'lead_pipeline_stage_id'],
@@ -80,7 +57,8 @@
                 // stored value is the same one-line fit rationale). In-memory only.
                 if ($activeSegment && $activeSegment !== 'vc') {
                     if ($thesisFitAttribute = $leadViewAttributes->firstWhere('code', 'thesis_fit')) {
-                        $thesisFitAttribute->name = 'Skimify Fit';
+                        // ChatGPT-Enterprise-SMB leads are prospects for ChatGPT Business, not Skimify.
+                        $thesisFitAttribute->name = $activeSegment === 'chatgpt' ? 'Fit' : 'Skimify Fit';
                     }
                 }
             @endphp

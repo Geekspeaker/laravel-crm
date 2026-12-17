@@ -12,6 +12,33 @@ Geekspeaker outreach CRM (deployed on Northflank: app service + managed MySQL +
 
 ---
 
+## 2026-12-17
+
+### ChatGPT-Enterprise-SMB section, with the signup-link tracking
+- A section for the small businesses we demo ChatGPT Business to: lead source and pipeline
+  `ChatGPT-Enterprise-SMB`, stages Identified, Demo invited, Demo held, Signup link sent,
+  Subscribed, Lost (`2026_12_17_120000`), routed by `PipelineResolver`. A sidebar entry sits right
+  below Leads, with Leads (the section's board) and Signup links.
+- Its leads show industry, company size, region, expected seats, seats bought and outreach date.
+  Field scoping moved into `App\Support\LeadSegment` for both the lead page and the edit form, which
+  also stops a field two sections share (industry) from being hidden in both.
+- Signup links: `chatgpt_signup_links` (`2026_12_17_120100`), one row per one-time ChatGPT Business
+  link from OpenAI: unused, shared or redeemed, never backwards. Rows come in through
+  `POST /api/outreach/chatgpt-links/import`; `GET /api/outreach/chatgpt-links/summary` gives the
+  counts. No link is ever committed here: this repository is public.
+- On a section lead: give the next unused link (the lead moves to Signup link sent), mark it
+  redeemed with the seats bought (the lead moves to Subscribed), or release a link given by
+  mistake. The Signup links page filters, searches, and downloads a CSV whose first four columns
+  are OpenAI's sheet's.
+- The client handouts are Collateral (`COLL-SMB-*`). `skimify:flag-stale-leads` skips Subscribed
+  leads, as it skips Won.
+
+### FIX: a stage change through the outreach API deleted the lead's Collateral
+- `/touches` with `set_stage`, and `/leads/upsert` with only `stage`, called
+  `LeadRepository::update()` without naming the attributes to save. It then saves every attribute,
+  which turns every yes/no field off (FERPA Sensitive, Compliance Reviewed), and deletes every
+  Collateral row on the lead. Both now name `lead_pipeline_stage_id`, as Krayin's own board does.
+
 ## 2026-10-25
 
 ### SECURITY: PHP2Shell (CVE-2026-109618 / CVE-2026-109619), PHP 8.3.33 → 8.3.36

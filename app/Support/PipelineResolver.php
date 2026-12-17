@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Maps a lead source (segment) to its dedicated pipeline + first stage.
  *
- * The four GTM segments each have their own pipeline (seeded by
- * 2026_07_18_*_seed_segment_pipelines). Unknown/missing sources fall back to the
+ * Each segment has its own pipeline (seeded by 2026_07_18_*_seed_segment_pipelines, and
+ * ChatGPT-Enterprise-SMB's by 2026_12_17_120000). Unknown/missing sources fall back to the
  * default pipeline (id 1, stage 'new') so the write API + importer stay backward
  * compatible. See .kiro/specs/crm-gtm-upgrade.
  */
@@ -20,6 +20,7 @@ class PipelineResolver
         'HR / Work-Edu' => ['HR / Work-Edu', 'identified'],
         'Publisher' => ['Publishers', 'identified'],
         'Reward Partner' => ['Brand / Offer-wall', 'prospect'],
+        'ChatGPT-Enterprise-SMB' => ['ChatGPT-Enterprise-SMB', 'identified'],
     ];
 
     /**
